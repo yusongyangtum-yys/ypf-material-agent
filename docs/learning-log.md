@@ -46,3 +46,15 @@ KPI：用数字衡量成功与否的指标。没有目标值的 KPI 没法验收
 提交
 git add .
 git commit -m "Add customer requirements breakdo
+
+第 3.5 步：根据问题修改已有文档（2026-12-06）
+起因
+提出了一个关键问题：离线时调不到云端大模型，Agent 还怎么用？
+
+做了什么
+在 02-process-and-architecture.md 末尾加了“离线时怎么办：分层降级”一节。
+在 01-requirements.md 的 KPI 表里加了两行：离线识别覆盖率、待识别队列处理时长。
+学到的概念
+分层降级（graceful degradation）：条件变差时，系统不是整个停掉，而是退回到能做的部分。
+队列：先把做不了的任务排起来，等条件满足再处理。
+文档是会改的：发现新问题就回去改文档，这很正常。Git 会记下改了什么。
