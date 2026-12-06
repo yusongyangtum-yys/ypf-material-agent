@@ -1,46 +1,46 @@
-# 02 流程图与系统边界
+# 02 Process Flows and System Boundaries
 
-> 这份文档用三张图说明：现在怎么做、以后怎么做、我们的系统和客户现有系统怎么分工。
-> 图用 Mermaid 写成，GitHub 会自动把代码渲染成图。
+> Three diagrams: how it works today, how it will work, and how our system divides work with the customer's existing systems.
+> Diagrams are written in Mermaid, which GitHub renders automatically.
 
 ---
 
-## 图 1：现状流程（退货入库）
+## Diagram 1: Current process (inbound returns)
 
-红色是痛点：靠人、慢、容易出错。
+Red marks pain points: manual, slow, error-prone.
 
 ```mermaid
 flowchart TD
-    A["退货物料到达物流中心"] --> B{"标签清楚吗？"}
-    B -- "清楚" --> C["扫码，查 SAP 物料编码"]
-    B -- "缺失或看不清" --> D["找老员工凭经验辨认"]
-    D --> E["手写记录或填 Excel"]
-    E --> F["物料专家事后核对"]
-    F --> G["补录进 SAP"]
-    C --> H["更新 WMS 库位"]
+    A["Returned material arrives at hub"] --> B{"Label readable?"}
+    B -- "Yes" --> C["Scan, look up SAP material number"]
+    B -- "Missing or illegible" --> D["Ask experienced staff to identify"]
+    D --> E["Record by hand or in Excel"]
+    E --> F["Materials expert validates later"]
+    F --> G["Enter into SAP afterwards"]
+    C --> H["Update WMS storage bin"]
     G --> H
-    H --> I["系统库存与实物可能不一致"]
+    H --> I["System stock may not match physical stock"]
 
     classDef pain fill:#fde2e2,stroke:#c0392b,color:#000
     class D,E,F,G,I pain
 ```
 
-## 图 2：目标流程（试点闭环）
+## Diagram 2: Target process (pilot loop)
 
-绿色是新增的 Agent 环节，橙色是人工确认，保证错误数据不会进 SAP。
+Green marks the new Agent steps. Orange marks human validation, which keeps bad data out of SAP.
 
 ```mermaid
 flowchart TD
-    A["退货物料到达物流中心"] --> B["操作员用手机拍照或扫码"]
-    B --> C["识别：条码 → 铭牌文字 → 多模态大模型"]
-    C --> D["匹配 SAP 物料主数据，给出候选和置信度"]
-    D --> E{"置信度 ≥ 阈值？"}
-    E -- "是" --> F["自动通过"]
-    E -- "否" --> G["推送给物料专家确认或修改"]
+    A["Returned material arrives at hub"] --> B["Operator takes photo or scans"]
+    B --> C["Identify: barcode → nameplate text → multimodal LLM"]
+    C --> D["Match SAP material master, return candidates with confidence"]
+    D --> E{"Confidence ≥ threshold?"}
+    E -- "Yes" --> F["Auto-accept"]
+    E -- "No" --> G["Send to materials expert to confirm or correct"]
     G --> F
-    F --> H["回写 SAP 退货记录，推送 WMS 入库事件"]
-    H --> I["写入审计日志"]
-    G -. "确认结果用于改进匹配" .-> D
+    F --> H["Post return record to SAP, push inbound event to WMS"]
+    H --> I["Write audit log"]
+    G -. "Confirmed results improve matching" .-> D
 
     classDef agent fill:#e2f5e9,stroke:#27ae60,color:#000
     classDef human fill:#fff1d6,stroke:#e67e22,color:#000
@@ -48,87 +48,87 @@ flowchart TD
     class G human
 ```
 
-没有网络时，B 到 D 在手机本地完成并暂存，联网后再同步（阶段 4 实现）。
+Without network, steps B to D run locally on the device and results are held until sync (implemented in Stage 4).
 
-## 图 3：系统边界
+## Diagram 3: System boundaries
 
-虚线框里是我们要做的部分，框外是客户现有系统，我们**不替换**它们，只通过接口读写。
+The middle group is what this project builds. The customer's existing systems on the right are **not replaced**; we only read from and write to them through interfaces.
 
 ```mermaid
 flowchart LR
-    subgraph Field["现场"]
-        U["操作员手机 / PDA<br/>离线缓存 + 同步队列"]
-        X["物料专家<br/>人工确认界面"]
+    subgraph Field["Field"]
+        U["Operator phone / PDA<br/>offline cache + sync queue"]
+        X["Materials expert<br/>validation UI"]
     end
 
-    subgraph Ours["我们的系统（本项目）"]
-        R["识别服务<br/>条码 / OCR / 多模态"]
-        AG["Agent 编排<br/>LangGraph"]
-        M["物料匹配<br/>混合检索"]
-        L["审计日志"]
+    subgraph Ours["Our system (this project)"]
+        R["Identification service<br/>barcode / OCR / multimodal"]
+        AG["Agent orchestration<br/>LangGraph"]
+        M["Material matching<br/>hybrid search"]
+        L["Audit log"]
     end
 
-    subgraph Client["客户现有系统（不替换）"]
-        SAP["SAP MM<br/>物料主数据、库存"]
-        WMS["Infor WMS<br/>库位、出入库"]
-        TMS["Unigis TMS<br/>运输单"]
+    subgraph Client["Customer systems (not replaced)"]
+        SAP["SAP MM<br/>material master, inventory"]
+        WMS["Infor WMS<br/>bins, inbound/outbound"]
+        TMS["Unigis TMS<br/>transport orders"]
     end
 
     U --> R
     R --> AG
     AG --> M
-    M -- "读主数据" --> SAP
-    AG -- "低置信度" --> X
-    X -- "确认结果" --> AG
-    AG -- "回写退货记录" --> SAP
-    AG -- "推送入库事件" --> WMS
-    AG -- "查应到物料" --> TMS
+    M -- "read master data" --> SAP
+    AG -- "low confidence" --> X
+    X -- "validation result" --> AG
+    AG -- "post return record" --> SAP
+    AG -- "push inbound event" --> WMS
+    AG -- "look up expected items" --> TMS
     AG --> L
 ```
 
-## 接口一览
+## Interface overview
 
-| 方向 | 系统 | 做什么 | 读还是写 |
+| Direction | System | Purpose | Read / write |
 |---|---|---|---|
-| 我们 → SAP MM | 查物料主数据 | 匹配候选物料 | 读 |
-| 我们 → SAP MM | 回写退货记录 | 只在通过或人工确认后 | 写 |
-| 我们 → Infor WMS | 推送入库事件 | 更新库位 | 写 |
-| 我们 → Unigis TMS | 查运输单 | 对比应到和实到 | 读 |
+| Us → SAP MM | Look up material master data | Find candidate materials | Read |
+| Us → SAP MM | Post return record | Only after auto-accept or human validation | Write |
+| Us → Infor WMS | Push inbound event | Update storage bin | Write |
+| Us → Unigis TMS | Look up transport order | Compare expected vs. received | Read |
 
-所有“写”操作都要经过置信度判断或人工确认，并记录审计日志。
+Every write goes through a confidence check or human validation and is recorded in the audit log.
 
-## 离线时怎么办：分层降级
+## Offline operation: layered degradation
 
-现场经常没网，大模型在云端调不到。所以识别分成三层，**越靠前的越便宜、越能离线**，前一层搞不定才交给下一层：
+Sites often have no network, so cloud LLMs are unavailable. Identification is therefore layered: **earlier layers are cheaper and work offline**, and each layer only hands over what it can't handle.
 
-| 层 | 方法 | 需要网络吗 | 能处理什么 |
+| Layer | Method | Needs network? | Handles |
 |---|---|---|---|
-| 第 1 层 | 扫条码、二维码 | 不需要 | 标签完好的物料 |
-| 第 2 层 | 本地 OCR 读铭牌文字，和手机里缓存的物料主数据比对 | 不需要 | 标签模糊但有文字的物料 |
-| 第 3 层（可选） | 边缘设备上的本地小模型 | 不需要 | 简单的外观判断 |
-| 第 4 层 | 云端多模态大模型 + Agent 匹配 | 需要 | 没有标签、只能看外观的疑难件 |
+| 1 | Barcode / QR code scan | No | Items with intact labels |
+| 2 | On-device OCR of nameplate text, matched against cached master data | No | Items with blurred labels but readable text |
+| 3 (optional) | Small local model on an edge device | No | Simple visual classification |
+| 4 | Cloud multimodal LLM + Agent matching | Yes | Unlabelled items that can only be identified by appearance |
 
 ```mermaid
 flowchart TD
-    A["拍照或扫码"] --> B{"条码能读？"}
-    B -- "能" --> OK["本地匹配缓存的主数据，暂存结果"]
-    B -- "不能" --> C{"本地 OCR 能匹配？"}
-    C -- "能" --> OK
-    C -- "不能" --> Q["照片放进待识别队列"]
-    OK --> S{"有网络？"}
+    A["Photo or scan"] --> B{"Barcode readable?"}
+    B -- "Yes" --> OK["Match cached master data locally, hold result"]
+    B -- "No" --> C{"Local OCR finds a match?"}
+    C -- "Yes" --> OK
+    C -- "No" --> Q["Put photo in pending queue"]
+    OK --> S{"Online?"}
     Q --> S
-    S -- "没有" --> W["先存在手机里，等待联网"]
+    S -- "No" --> W["Keep on device, wait for network"]
     W --> S
-    S -- "有" --> LLM["队列里的疑难件交给云端大模型 + Agent"]
-    S -- "有" --> SYNC["已识别的结果同步"]
-    LLM --> H["低置信度转人工确认"]
-    SYNC --> H2["写入 SAP / WMS，记审计日志"]
+    S -- "Yes" --> LLM["Send queued hard cases to cloud LLM + Agent"]
+    S -- "Yes" --> SYNC["Sync identified results"]
+    LLM --> H["Low confidence goes to human validation"]
+    SYNC --> H2["Write to SAP / WMS, record audit log"]
     H --> H2
 ```
 
-关键点：
+Key points:
 
-- **离线时不是“不能用”，而是“先认能认的，认不了的先拍下来排队”**。操作员的工作不会被网络卡住。
-- 手机里要提前缓存一份试点物料类别（管件、阀门）的主数据，用于第 2 层比对。这份缓存需要定期更新。
-- 离线时任何结果都**不直接写进 SAP**，只暂存；联网后统一同步，并处理冲突（比如两个人对同一件物料给了不同结果）。
-- 因此 KPI 要分开统计“离线识别覆盖率”和“联网后最终识别率”，见需求文档第 8 节。
+- **Offline does not mean unusable. It means "identify what you can, photograph and queue the rest."** Operators are never blocked by the network.
+- The device caches master data for the pilot categories (fittings, valves) for layer 2 matching. The cache must be refreshed regularly.
+- Offline results are **never written directly to SAP**. They are held locally, synced once online, and conflicts are resolved (e.g. two people giving different results for the same item).
+- KPIs therefore track "offline identification coverage" separately from final accuracy once online; see section 8 of the requirements document.

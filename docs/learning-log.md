@@ -1,60 +1,212 @@
-学习笔记：从 0 搭一个工程项目
-每一步记录三件事：做了什么、为什么、学到的概念。
+# Learning Log: Building a Project from Scratch
 
-第 1 步：新建空文件夹，初始化 Git（2026-12-06）
-做了什么
-mkdir ypf-material-agent      # 1. 新建项目文件夹
-cd ypf-material-agent         # 2. 进入这个文件夹
-git init -b main              # 3. 让 Git 开始管理这个文件夹，主分支叫 main
-mkdir docs                    # 4. 新建 docs 文件夹放文档
-然后新建了两个文件：README.md 和 docs/learning-log.md（就是你正在看的这份）。
+Each step records three things: what I did, why, and the concepts I learned.
 
-每样东西的作用
-东西	作用	为什么需要
-ypf-material-agent/	项目根目录，所有东西都放在里面	一个项目一个文件夹，名字用小写加短横线，这是 GitHub 上的通用习惯
-.git/（隐藏文件夹）	Git 的“档案柜”，记录每一次改动的历史	有了它才能回退版本、推送到 GitHub。永远不要手动改它
-README.md	项目的“门面”	GitHub 打开仓库时第一屏显示的就是它，面试官最先看到
-docs/	放所有文档	文档和代码分开，以后代码会放到别的文件夹
-docs/learning-log.md	学习笔记	记录每步做了什么、为什么
-学到的概念
-Git：版本管理工具。可以理解成“带时间线的存档”，每次存档叫一次 commit（提交）。
-GitHub：放 Git 仓库的网站。本地的 Git 仓库推送上去后，别人就能看到。
-.md 文件：Markdown 格式，一种用 # 表示标题、| 画表格的纯文本格式，GitHub 会自动把它渲染成好看的页面。
-为什么先不建很多文件夹：文件夹是在“需要放东西的时候”才建的。空文件夹 Git 甚至不会记录。现在只有文档，所以只需要 docs/。
-第一次提交
-git add .                                  # 把当前所有改动放进“待存档区”
-git commit -m "Initialize project with README and learning log"   # 正式存档
-git log --oneline                          # 
+---
 
+## Step 1: Create an empty folder and initialise Git (2026-12-06)
 
-第 2 步：写客户需求拆解文档（2026-12-06）
-做了什么
-在 docs/ 里新建 01-requirements.md，把 YPF 挑战原文整理成一份“客户需求拆解”。
+### What I did
 
-为什么文件名前面加 01-
-文档会越来越多（需求、架构、试点计划、风险清单），加编号能让它们按阅读顺序排列，别人一看就知道先读哪份。
+```bash
+mkdir ypf-material-agent      # 1. create the project folder
+cd ypf-material-agent         # 2. move into it
+git init -b main              # 3. let Git track this folder; main branch is called "main"
+mkdir docs                    # 4. create a folder for documents
+```
 
-为什么先写文档再写代码
-FDE 的第一项能力是把模糊的需求变成“可验收的范围”。先想清楚做什么、不做什么、怎么算成功，后面写代码才不会跑偏。
+Then created two files by hand in VS Code: `README.md` and `docs/learning-log.md` (this file).
+Note: `mkdir` only creates folders. Files are created separately.
 
-学到的概念
-集成边界：我们的系统和客户现有系统之间，谁负责什么、通过什么接口交换数据。
-硬约束：客户明确要求、不能商量的条件，比如离线可用、不替换现有系统。
-试点（Pilot）：先在一个小范围内验证方案，成功了再推广。范围越小越容易成功。
-KPI：用数字衡量成功与否的指标。没有目标值的 KPI 没法验收。
-假设：原文没写、我们自己补的内容。要明确标出来，提醒自己去找客户确认。
-提交
+### What each item is for
+
+| Item | Purpose | Why it's needed |
+|---|---|---|
+| `ypf-material-agent/` | Project root; everything lives inside | One project, one folder. Lowercase with hyphens is the GitHub convention |
+| `.git/` (hidden) | Git's "filing cabinet" that stores the full change history | Needed to go back in time and push to GitHub. **Never edit it by hand** |
+| `README.md` | The project's front page | GitHub shows it first when someone opens the repo |
+| `docs/` | All documentation | Keeps docs separate from code, which will get its own folders later |
+| `docs/learning-log.md` | Learning notes | Records what I did at each step and why |
+
+### Concepts
+
+- **Git**: version control. Think of it as save points on a timeline. Each save point is a **commit**.
+- **GitHub**: a website that hosts Git repositories so others can see them.
+- **`.md` files**: Markdown, plain text where `#` makes a heading and `|` makes a table. GitHub renders it nicely.
+- **Why not create many folders up front**: folders are created when there is something to put in them. Git doesn't even track empty folders.
+
+### First commit
+
+```bash
+git config --global user.name "Your Name"           # one-time setup: who is committing
+git config --global user.email "your-github-email"  # use the email of your GitHub account
+git add .                                           # stage all changes
+git commit -m "Initialize project with README and learning log"   # save
+git log --oneline                                   # view history
+```
+
+---
+
+## Step 2: Write the customer requirements document (2026-12-06)
+
+### What I did
+
+Created `docs/01-requirements.md`, turning the YPF challenge text into a structured requirements breakdown.
+
+### Why the `01-` prefix
+
+More documents will follow (architecture, pilot plan, risk register). Numbering keeps them in reading order.
+
+### Why documents before code
+
+An FDE's first skill is turning a vague request into a scope that can be accepted or rejected.
+Deciding what to build, what not to build and how success is measured keeps the code on track.
+
+### Concepts
+
+- **Integration boundary**: who is responsible for what between our system and the customer's systems, and which interfaces exchange data.
+- **Hard constraint**: a non-negotiable customer requirement, e.g. offline support, no replacement of existing systems.
+- **Pilot**: validate the solution in a small scope first, then scale. The smaller the scope, the easier it is to succeed.
+- **KPI**: a number that measures success. A KPI without a target can't be used for acceptance.
+- **Assumption**: something not in the source that I added myself. Mark it clearly so it gets confirmed with the customer.
+
+### Commit
+
+```bash
 git add .
-git commit -m "Add customer requirements breakdo
+git commit -m "Add customer requirements breakdown"
+```
 
-第 3.5 步：根据问题修改已有文档（2026-12-06）
-起因
-提出了一个关键问题：离线时调不到云端大模型，Agent 还怎么用？
+---
 
-做了什么
-在 02-process-and-architecture.md 末尾加了“离线时怎么办：分层降级”一节。
-在 01-requirements.md 的 KPI 表里加了两行：离线识别覆盖率、待识别队列处理时长。
-学到的概念
-分层降级（graceful degradation）：条件变差时，系统不是整个停掉，而是退回到能做的部分。
-队列：先把做不了的任务排起来，等条件满足再处理。
-文档是会改的：发现新问题就回去改文档，这很正常。Git 会记下改了什么。
+## Step 3: Draw process and system boundary diagrams (2026-12-06)
+
+### What I did
+
+Created `docs/02-process-and-architecture.md` with three Mermaid diagrams: current process, target process, system boundaries.
+
+### What Mermaid is
+
+A syntax for drawing diagrams with text. Inside Markdown, a code block starting with ```` ```mermaid ```` is rendered by GitHub as a diagram.
+Diagrams are versioned by Git like any text; changing a box means changing one line.
+
+Basic syntax:
+
+| Syntax | Meaning |
+|---|---|
+| `flowchart TD` | Flowchart, top to bottom (TD = Top Down); `LR` is left to right |
+| `A["text"]` | A box; `A` is its ID |
+| `B{"text"}` | A diamond, i.e. a decision |
+| `A --> B` | Arrow from A to B |
+| `A -- "yes" --> B` | Labelled arrow |
+| `A -.-> B` | Dotted arrow |
+| `subgraph name ... end` | Group boxes together |
+| `classDef` / `class` | Colour boxes |
+
+### Why these three diagrams
+
+- **Current process**: lets the customer confirm "yes, this is how we work today" and highlights pain points.
+- **Target process**: shows which steps change and where humans step in.
+- **System boundaries**: what we build vs. what the customer already has, and whether each connection reads or writes. This is the most important diagram when aligning with customer IT.
+
+### Previewing Mermaid in VS Code
+
+The built-in preview doesn't render Mermaid. Install the extension **Markdown Preview Mermaid Support**, then press Ctrl + Shift + V.
+
+### Commit
+
+```bash
+git add .
+git commit -m "Add process flows and system boundary diagrams"
+```
+
+---
+
+## Step 3.5: Revise existing documents after a design question (2026-12-06)
+
+### Trigger
+
+Question: if the site is offline, the cloud LLM can't be reached. How can the Agent still work?
+
+### What I did
+
+- Added an "Offline operation: layered degradation" section to `02-process-and-architecture.md`.
+- Added two KPIs to `01-requirements.md`: offline identification coverage and pending queue turnaround.
+
+### Concepts
+
+- **Graceful degradation**: when conditions get worse, the system falls back to what it can still do instead of stopping completely.
+- **Queue**: tasks that can't be done now wait in line until conditions allow.
+- **Documents evolve**: revisiting the design when a new problem appears is normal. Git records exactly what changed.
+
+### New command: see what changed
+
+```bash
+git diff            # show uncommitted changes: green added, red removed; press q to exit
+git add .
+git commit -m "Add offline degradation design and offline KPIs"
+```
+
+---
+
+## Stage 0 summary
+
+### Deliverables
+
+| File | Question it answers |
+|---|---|
+| `README.md` | What is this project and how far along is it |
+| `docs/01-requirements.md` | Where the customer hurts, what we build and don't build, how success is measured |
+| `docs/02-process-and-architecture.md` | How the process changes, how we split work with customer systems, what happens offline |
+
+### Skills learned
+
+1. Start from an empty folder and manage the project with Git.
+2. Save with `git add` + `git commit`, view history with `git log`, view changes with `git diff`.
+3. Write documents in Markdown and diagrams in Mermaid.
+4. FDE thinking: turn requirements into an acceptable scope, separate customer facts from my own assumptions, narrow the pilot.
+5. When a new problem (offline) appears, go back and fix the design.
+
+### Interview pitch
+
+"I treated YPF's public challenge as a customer. I started with a requirements breakdown and narrowed the pilot
+to inbound returns at one logistics hub, without replacing SAP, WMS or TMS. Because the site is often offline,
+I designed layered identification that degrades gracefully, and split the KPIs into offline coverage and final accuracy once online."
+
+---
+
+## Step 4: Push to GitHub
+
+### Concepts
+
+- **Local repository**: the Git repository on my computer.
+- **Remote repository**: the copy on GitHub.
+- **origin**: the default short name for the remote's URL.
+- **push**: upload local commits to the remote.
+
+### Commands
+
+```bash
+git remote add origin https://github.com/<your-username>/ypf-material-agent.git   # tell Git where the remote is (once)
+git remote -v                       # check the URL
+git push -u origin main             # first push; -u lets later pushes be just "git push"
+```
+
+After each change from then on: `git add .` → `git commit -m "message"` → `git push`.
+
+---
+
+## Step 5: Translate all files to English (2026-12-06)
+
+### Why
+
+The repository is public and linked from an English CV, so reviewers should be able to read every file.
+From now on, every file in the repository is written in English.
+
+### Commit
+
+```bash
+git add .
+git commit -m "Translate all documents to English"
+git push
+```

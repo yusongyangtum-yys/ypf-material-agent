@@ -1,99 +1,102 @@
-# 01 客户需求拆解
+# 01 Customer Requirements
 
-> 客户：YPF（阿根廷能源公司）
-> 来源：[Innocentive 公开挑战 "Intelligent Materials Traceability and Logistics"](https://www.innocentive.com/challenges/intelligent-materials-traceability-and-logistics/)
-> 说明：这是一个模拟交付项目。需求来自公开挑战原文，标注“假设”的部分是我为了做试点自己补的，需要在真实项目里找客户确认。
+> Customer: YPF (Argentine energy company)
+> Source: [Innocentive public challenge "Intelligent Materials Traceability and Logistics"](https://www.innocentive.com/challenges/intelligent-materials-traceability-and-logistics/)
+> Note: This is a simulated delivery project. Requirements come from the public challenge text. Anything marked **(assumption)** is my own addition for scoping the pilot and would need to be confirmed with the customer in a real engagement.
 
 ---
 
-## 1. 一句话问题
+## 1. Problem in one sentence
 
-很多物料的编码缺失、看不清或者根本没有，现场只能靠老员工凭经验认、手工录入、事后核对，
-结果是系统里的库存和仓库里的实物对不上，退货时尤其严重。
+Many materials have missing, illegible or no identification codes. On site, staff rely on experienced
+colleagues to recognise them, record them by hand and validate them afterwards. As a result, system
+inventory does not match physical stock, and returns are the worst case.
 
-## 2. 现状流程
+## 2. Current process
 
-物料的一生：收货 → 入库存储 → 拣货 → 发货 → 运输 → 交付 → 消耗 → 退货。
+Material lifecycle: receipt → storage → picking → dispatch → transport → delivery → consumption → return.
 
-现在每一步遇到“不认识的物料”时：
+Today, whenever an unidentifiable material shows up at any of these steps:
 
-1. 操作员找有经验的同事辨认，或者先放一边；
-2. 手工在纸上或 Excel 里记下来；
-3. 事后再由物料专家核对，补录进系统；
-4. 补录慢、会出错，系统库存和实物就不一致了。
+1. The operator asks an experienced colleague to identify it, or sets it aside;
+2. It is recorded by hand on paper or in Excel;
+3. A materials expert validates it later and enters it into the system;
+4. Late entry is slow and error-prone, so system inventory drifts away from physical stock.
 
-## 3. 痛点
+## 3. Pain points
 
-| 痛点 | 影响 | 谁最痛 |
+| Pain point | Impact | Who feels it most |
 |---|---|---|
-| 物料编码缺失或看不清 | 认不出来，只能靠人 | 仓库操作员 |
-| 依赖老员工经验 | 人一走，知识就没了 | 仓库主管 |
-| 手工录入、事后核对 | 慢、错、返工 | 物料专家 |
-| 系统和实物不一致 | 重复采购、找不到货 | 采购、财务 |
-| 没有完整的物料主数据（图片、尺寸、状态） | 想自动化也没有参考数据 | IT |
-| 退货流程最乱 | 退回的物料要先认出来、汇总、核对，才能决定怎么处理 | 物流商 Loginter |
+| Missing or illegible material codes | Items can't be identified without people | Warehouse operators |
+| Dependence on experienced staff | Knowledge leaves when people leave | Warehouse supervisors |
+| Manual entry and after-the-fact validation | Slow, error-prone, rework | Materials experts |
+| System vs. physical stock mismatch | Duplicate purchases, lost items | Procurement, finance |
+| No complete material master data (images, dimensions, condition) | No reference data for automation | IT |
+| Returns are the most chaotic flow | Returned items must be identified, consolidated and reconciled before a decision can be made | Logistics operator Loginter |
 
-## 4. 相关方
+## 4. Stakeholders
 
-| 角色 | 关心什么 |
+| Role | What they care about |
 |---|---|
-| YPF 物流管理层 | 库存准确、成本下降，试点能不能推广 |
-| Loginter（布宜诺斯艾利斯物流中心的运营商） | 操作员用起来快不快，会不会增加工作量 |
-| 仓库操作员 | 工具简单，戴手套也能用，没网也能用 |
-| 物料专家 | 自己的判断能被系统记住，不用重复核对 |
-| IT / 信息安全 | 不能把错误数据写进 SAP，权限和审计要清楚 |
+| YPF logistics management | Inventory accuracy, lower cost, whether the pilot can scale |
+| Loginter (operator of the Buenos Aires logistics hub) | Speed for operators, no extra workload |
+| Warehouse operators | Simple tool, usable with gloves and without network |
+| Materials experts | Their judgement is captured so they don't validate the same thing twice |
+| IT / information security | No bad data written to SAP, clear permissions and audit trail |
 
-## 5. 现有系统和集成边界
+## 5. Existing systems and integration boundaries
 
-**原则：不替换任何现有系统，只做“识别 + 记录 + 推送”的一层。**
+**Principle: replace no existing system. We only add an "identify + record + push" layer.**
 
-| 系统 | 负责什么 | 我们怎么对接 |
+| System | Responsible for | How we integrate |
 |---|---|---|
-| SAP MM | 物料主数据、库存、物料移动 | 读：查物料主数据。写：经人工确认后，回写收货或退货记录 |
-| Infor WMS | 仓库库位、拣货、出入库 | 读：查库位和预期库存。写：推送识别事件 |
-| Unigis TMS | 运输单、在途追踪 | 读：查运输单，对比“应到”和“实到” |
+| SAP MM | Material master data, inventory, goods movements | Read: look up material master data. Write: post receipt or return records, only after validation |
+| Infor WMS | Storage bins, picking, inbound/outbound | Read: bins and expected stock. Write: push identification events |
+| Unigis TMS | Transport orders, in-transit tracking | Read: transport orders, to compare "expected" vs. "received" |
 
-原文没有给出三套系统的接口细节，这一点要在真实项目里找客户 IT 确认。
+The challenge does not specify interface details for the three systems. This must be confirmed with the customer's IT in a real engagement.
 
-## 6. 硬约束（原文明确要求）
+## 6. Hard constraints (explicitly required)
 
-1. **不替换** SAP MM、Infor WMS、Unigis TMS。
-2. **离线可用**：现场网络差，必须能离线采集、联网后同步。
-3. **置信度 + 人工确认**：不确定的识别要标出来，由授权人员确认或修改；错误的识别结果不能变成参考数据。
-4. **不能依赖现成的完整物料库**：因为客户本来就没有。
-5. **可审计、有权限控制**：每条记录谁改的、什么时候改的，都要能查到。
-6. **退货要先验证**：退货在被接收、记录被更新之前，必须先走完验证步骤。
-7. **油气现场安全**：设备和操作要符合现场安全要求。
+1. **No replacement** of SAP MM, Infor WMS or Unigis TMS.
+2. **Offline capable**: connectivity on site is poor, so capture must work offline and sync later.
+3. **Confidence + human validation**: uncertain identifications must be flagged and validated or corrected by authorised staff; wrong identifications must never become reference data.
+4. **No dependence on an existing complete material database**: the customer doesn't have one.
+5. **Auditable with access control**: every record shows who changed it and when.
+6. **Returns validated first**: a return must pass validation before it is accepted or any record is updated.
+7. **Oil & gas site safety**: devices and operations must meet site safety requirements.
 
-## 7. 试点范围（假设）
+## 7. Pilot scope (assumption)
 
-原文只说试点在 Loginter 运营的布宜诺斯艾利斯物流中心，预算 2 万美元。我把范围收窄为：
+The challenge only states that the pilot would run at the Buenos Aires logistics hub operated by Loginter, with a USD 20,000 budget. I narrowed the scope to:
 
-- **一个地点**：布宜诺斯艾利斯物流中心
-- **一个流程**：退货入库（原文点名最头疼的环节）
-- **一类物料**：管件和阀门（假设，量大、外观相似、容易认错）
-- **一个闭环**：拍照或扫码 → 识别 → 匹配 SAP 物料主数据 → 给出置信度 → 低置信度转人工确认 → 回写退货记录
+- **One site**: Buenos Aires logistics hub
+- **One process**: inbound returns (the flow the challenge calls out as most painful)
+- **One material category**: pipe fittings and valves (assumption: high volume, similar-looking, easy to confuse)
+- **One closed loop**: photo or scan → identify → match against SAP material master → confidence score → low confidence goes to human validation → post return record
 
-不在试点范围内：运输追踪的完整打通、主数据大规模清洗、其他仓库推广。这些放进后续路线图。
+Out of scope for the pilot: full transport tracking integration, large-scale master data cleansing, rollout to other warehouses. These go on the roadmap.
 
-## 8. 验收 KPI
+## 8. Acceptance KPIs
 
-原文只列了指标名称，没有给目标值。下面的目标值是我的假设，试点开始前要和客户一起定。
+The challenge lists indicator names but no targets. The targets below are my assumptions and would be agreed with the customer before the pilot starts.
 
-| 指标 | 怎么算 | 目标（假设） |
+| KPI | How it's calculated | Target (assumption) |
 |---|---|---|
-| 识别准确率 | 识别结果正确的数量 ÷ 识别总数 | ≥ 95%（含人工确认后） |
-| 误匹配率 | 自动通过但实际错误的数量 ÷ 自动通过总数 | ≤ 1% |
-| 人工介入率 | 转人工确认的数量 ÷ 识别总数 | ≤ 15% |
-| 单件识别录入耗时 | 从拍照到记录完成的平均时间 | 比现状缩短 50% |
-| 属性自动采集比例 | 自动填好的字段 ÷ 需要的字段 | ≥ 70% |
-| 差异检出率 | 发现的“实物 vs 系统”差异 ÷ 实际存在的差异 | ≥ 90% |
+| Identification accuracy | Correct identifications ÷ total identifications | ≥ 95% (after human validation) |
+| False match rate | Auto-accepted but actually wrong ÷ total auto-accepted | ≤ 1% |
+| Human intervention rate | Sent to human validation ÷ total identifications | ≤ 15% |
+| Time per item | Average time from photo to completed record | 50% faster than today |
+| Automatic attribute capture | Auto-filled fields ÷ required fields | ≥ 70% |
+| Offline identification coverage | Identified offline by layers 1–2 ÷ total identifications | ≥ 60% |
+| Pending queue turnaround | Average time from queueing to resolution for hard cases once online | ≤ 4 hours |
+| Discrepancy detection rate | Detected physical-vs-system discrepancies ÷ actual discrepancies | ≥ 90% |
 
-## 9. 待客户确认的问题
+## 9. Open questions for the customer
 
-1. 三套系统现在有哪些接口可用（OData、REST、文件导入）？写权限给到哪一级？
-2. 退货入库每天大概多少件？哪类物料最多？
-3. 现场用什么设备（手机、PDA、平板）？是否允许拍照？
-4. “授权人员”是谁？确认一条记录需要几级审批？
-5. 现有物料主数据大概有多少条？有图片吗？重复编码多不多？
-6. 信息安全对云端大模型有没有限制？数据能不能出境？
+1. Which interfaces are available for the three systems today (OData, REST, file import)? What level of write access can we get?
+2. How many returned items arrive per day? Which categories are most common?
+3. What devices are used on site (phones, PDAs, tablets)? Is taking photos allowed?
+4. Who are the "authorised staff"? How many approval levels does validating a record need?
+5. Roughly how many material master records exist? Do they have images? How common are duplicate codes?
+6. Does information security restrict the use of cloud LLMs? Can data leave the country?

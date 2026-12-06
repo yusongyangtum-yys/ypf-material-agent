@@ -1,27 +1,29 @@
-# YPF 物料识别与追溯 Agent（FDE 模拟交付项目）
+# YPF Material Identification & Traceability Agent (FDE Simulated Delivery)
 
-> 状态：阶段 0（需求拆解）进行中
+> Status: Stage 0 (requirements analysis) complete, Stage 1 in preparation
 
-## 这是什么
+## What this is
 
-以 Forward Deployed Engineer（FDE）的视角，把 YPF 公开挑战“物料识别与追溯”当作一个模拟客户，
-从需求拆解开始，做出一个能对接 ERP（SAP MM）、仓储系统（WMS）、运输系统（TMS），
-支持离线、有置信度评分和人工确认的 Agent 原型。
+A portfolio project approached from a Forward Deployed Engineer (FDE) perspective. It treats YPF's public
+challenge "Intelligent Materials Traceability and Logistics" as a simulated customer engagement:
+starting from requirements analysis and building toward an Agent prototype that integrates with
+the customer's ERP (SAP MM), warehouse system (Infor WMS) and transport system (Unigis TMS),
+works offline, and uses confidence scoring with human validation.
 
-## 路线图
+## Roadmap
 
-| 阶段 | 内容 | 状态 |
+| Stage | Scope | Status |
 |---|---|---|
-| 0 | 客户需求拆解 | 进行中 |
-| 1 | 模拟 SAP / WMS / TMS 环境 | 未开始 |
-| 2 | 物料识别（条码、OCR、多模态模型） | 未开始 |
-| 3 | LangGraph 编排与主数据匹配 | 未开始 |
-| 4 | 离线与现场端 | 未开始 |
-| 5 | 评测与护栏 | 未开始 |
-| 6 | 主数据治理、库存对账延伸 | 未开始 |
+| 0 | Customer requirements analysis | Done |
+| 1 | Simulated SAP / WMS / TMS environment | Not started |
+| 2 | Material identification (barcode, OCR, multimodal model) | Not started |
+| 3 | LangGraph orchestration and master data matching | Not started |
+| 4 | Offline support and field client | Not started |
+| 5 | Evaluation and guardrails | Not started |
+| 6 | Extensions: master data governance, inventory reconciliation | Not started |
 
-## 目录说明
+## Repository layout
 
-docs/01-requirements.md：客户需求拆解（痛点、集成边界、硬约束、试点范围、KPI）
-docs/02-process-and-architecture.md：现状与目标流程图、系统边界图、离线分层降级设计
-docs/learning-log.md：从 0 搭建本项目的学习笔记
+- `docs/01-requirements.md`: customer requirements (pain points, integration boundaries, hard constraints, pilot scope, KPIs)
+- `docs/02-process-and-architecture.md`: current and target process flows, system boundary diagram, offline degradation design
+- `docs/learning-log.md`: notes on building this project from scratch
