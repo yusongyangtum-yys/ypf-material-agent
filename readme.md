@@ -22,4 +22,6 @@
 
 ## 目录说明
 
-- `docs/`：所有文档，包括需求拆解和学习笔记
+docs/01-requirements.md：客户需求拆解（痛点、集成边界、硬约束、试点范围、KPI）
+docs/02-process-and-architecture.md：现状与目标流程图、系统边界图、离线分层降级设计
+docs/learning-log.md：从 0 搭建本项目的学习笔记
