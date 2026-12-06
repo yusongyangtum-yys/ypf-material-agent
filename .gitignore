@@ -1,0 +1,14 @@
+# Python virtual environment (each machine creates its own)
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Secrets such as API keys (never commit these)
+.env
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db

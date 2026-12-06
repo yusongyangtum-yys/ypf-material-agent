@@ -210,3 +210,125 @@ git add .
 git commit -m "Translate all documents to English"
 git push
 ```
+
+---
+
+## Stage 1, Step 1: Set up the Python environment (2026-12-06)
+
+Stage 1 builds a simulated customer environment (mock SAP / WMS / TMS). That means writing code for the first time, so the first job is a clean Python setup.
+
+### What I did
+
+1. Installed Python 3.12 from python.org (ticked "Add python.exe to PATH").
+2. Created a virtual environment and activated it:
+
+```powershell
+python --version                  # check Python is installed
+python -m venv .venv              # create a virtual environment in the .venv folder
+.venv\Scripts\Activate.ps1        # activate it; the prompt now starts with (.venv)
+```
+
+3. Created `.gitignore` and `requirements.txt`, then installed the dependencies:
+
+```powershell
+pip install -r requirements.txt   # install everything listed in requirements.txt
+pip list                          # see what's installed
+```
+
+### Troubleshooting: activation failed on Windows
+
+Running `.venv\Scripts\Activate.ps1` in PowerShell failed with `CouldNotAutoLoadModule`.
+Fix used: in VS Code press Ctrl + Shift + P, run **Python: Select Interpreter**, and choose the one under `.venv`.
+Then open a new terminal (Terminal → New Terminal); VS Code activates the venv automatically and the prompt starts with `(.venv)`.
+(Alternative if scripts are blocked: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.)
+
+### What each item is for
+
+| Item | Purpose | Why it's needed |
+|---|---|---|
+| `.venv/` | Virtual environment: a private copy of Python and libraries for this project only | Different projects need different library versions; a venv keeps them from clashing |
+| `.gitignore` | Lists files Git should ignore | `.venv/` is large and machine-specific; `.env` holds secrets. Neither belongs on GitHub |
+| `requirements.txt` | List of libraries the project needs | Anyone can recreate the environment with one command |
+| FastAPI | Python library for building web APIs | Used to simulate SAP's interfaces |
+| Uvicorn | Server that runs a FastAPI app | FastAPI defines the API; Uvicorn makes it reachable at a URL |
+
+### Concepts
+
+- **Library / package**: code written by others that I can reuse. `pip` is Python's tool for installing them.
+- **Virtual environment**: an isolated "box" for a project's libraries. Activate it every time you open a new terminal.
+- **API**: a defined way for one program to ask another for data, e.g. "give me material 100234".
+- **`>=` in requirements.txt**: "this version or newer".
+
+### Commit
+
+```bash
+git add .
+git commit -m "Set up Python environment and gitignore"
+git push
+```
+
+`git status` before committing should **not** list `.venv/`. If it does, `.gitignore` is not working.
+
+---
+
+## Stage 1, Step 2: First mock SAP service (2026-12-06)
+
+### What I did
+
+1. Created a folder `mock_sap/` in the project root.
+2. Created the file `mock_sap/main.py` with a small FastAPI app that returns three sample materials.
+3. Started it and opened it in the browser:
+
+```powershell
+uvicorn mock_sap.main:app --reload
+```
+
+| URL | What it returns |
+|---|---|
+| http://127.0.0.1:8000/ | Health check: is the service running? |
+| http://127.0.0.1:8000/materials | All materials |
+| http://127.0.0.1:8000/materials/100002 | One material |
+| http://127.0.0.1:8000/materials/999 | 404 error: material doesn't exist |
+| http://127.0.0.1:8000/docs | Interactive API documentation, generated automatically by FastAPI |
+
+Stop the server with Ctrl + C in the terminal.
+
+### What each item is for
+
+| Item | Purpose |
+|---|---|
+| `mock_sap/` | Folder for everything that simulates SAP. WMS and TMS will get their own folders later |
+| `mock_sap/main.py` | The code of the mock SAP service |
+| `uvicorn mock_sap.main:app` | "Run the object called `app` inside `mock_sap/main.py`" |
+| `--reload` | Restart automatically when I save the file, handy while developing |
+
+### Reading the code
+
+- `app = FastAPI(...)` creates the web application.
+- `MATERIALS = [...]` is a list of dictionaries: sample data held in memory. It resets on every restart; a database comes later.
+- `@app.get("/materials")` is a **decorator**: it says "when someone requests GET /materials, run the function below".
+- `{product}` in the path is a **path parameter**: whatever is in the URL is passed to the function.
+- `HTTPException(status_code=404)` returns a "not found" error, the same way a real API does.
+
+### Why SAP field names
+
+The fields `Product`, `ProductType`, `BaseUnit`, `ProductGroup` match SAP's standard `API_PRODUCT_SRV` service,
+which maps to the standard table `MARA` (fields `MATNR`, `MTART`, `MEINS`, `MATKL`). The description comes from table `MAKT`.
+Using real SAP names means the Agent is built against a realistic interface, and switching to a real SAP later would mostly mean changing the URL.
+
+### Concepts
+
+- **Server**: a program that waits for requests and sends responses.
+- **Endpoint**: one URL + method the server responds to, e.g. `GET /materials`.
+- **HTTP methods**: `GET` reads data, `POST` creates, `PUT`/`PATCH` updates, `DELETE` removes.
+- **Status codes**: `200` OK, `404` not found, `500` server error.
+- **JSON**: the text format the API returns; looks like Python dictionaries.
+- **localhost / 127.0.0.1**: "this computer". Port `8000` is the "door" the server listens on.
+
+### Commit
+
+```bash
+git add .
+git commit -m "Add first mock SAP material master service"
+git push
+```
