@@ -15,6 +15,7 @@ app = FastAPI(title="Mock SAP MM - Material Master")
 # BaseUnit     = base unit       (MARA-MEINS), e.g. EA = each
 # ProductGroup = material group  (MARA-MATKL)
 # Description  = short text      (MAKT-MAKTX)
+#这里的三个例子仅作参考，其实没有任何意义；后续还是需要建一个数据库出来； 
 MATERIALS = [
     {
         "Product": "100001",
